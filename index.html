@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Money Drop - Version Perso</title>
+  <title>Money Drop</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, sans-serif;
     }
 
     body {
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #f1f5f9;
+      font-family: 'Poppins', system-ui, sans-serif;
+      background: linear-gradient(160deg, #0b1120 0%, #1e1b4b 50%, #0f172a 100%);
+      color: #f8fafc;
       min-height: 100vh;
       display: flex;
       justify-content: center;
@@ -23,166 +25,307 @@
     }
 
     .container {
-      background: #1e293b;
-      border-radius: 16px;
-      padding: 30px;
-      max-width: 700px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border-radius: 24px;
+      padding: 36px 32px;
+      max-width: 720px;
       width: 100%;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      box-shadow: 
+        0 0 0 1px rgba(251, 191, 36, 0.15),
+        0 25px 50px -12px rgba(0, 0, 0, 0.6),
+        0 0 80px rgba(251, 191, 36, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* petit effet de lumière en haut */
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24, #f59e0b);
     }
 
     h1 {
       text-align: center;
-      margin-bottom: 10px;
-      font-size: 2rem;
-      color: #fbbf24;
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+      text-shadow: 0 0 30px rgba(251, 191, 36, 0.3);
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-bottom: 28px;
+      font-weight: 500;
+    }
+
+    .money-box {
+      background: linear-gradient(135deg, #064e3b, #065f46);
+      border: 2px solid #10b981;
+      border-radius: 16px;
+      padding: 18px 24px;
+      text-align: center;
+      margin-bottom: 28px;
+      box-shadow: 0 0 25px rgba(16, 185, 129, 0.25);
+    }
+
+    .money-label {
+      font-size: 0.85rem;
+      color: #6ee7b7;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
     }
 
     .money {
-      text-align: center;
-      font-size: 2.2rem;
-      font-weight: bold;
-      margin: 20px 0;
+      font-size: 2.8rem;
+      font-weight: 800;
       color: #4ade80;
+      letter-spacing: -1px;
+    }
+
+    .question-box {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .question-number {
+      font-size: 0.8rem;
+      color: #fbbf24;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
     }
 
     .question {
-      font-size: 1.3rem;
-      margin-bottom: 25px;
-      line-height: 1.4;
-      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #f1f5f9;
     }
 
     .answers {
       display: grid;
       gap: 12px;
-      margin-bottom: 25px;
+      margin-bottom: 28px;
     }
 
     .answer {
-      background: #334155;
-      border-radius: 10px;
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 14px;
       padding: 14px 16px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      transition: 0.2s;
+      gap: 14px;
+      transition: all 0.25s ease;
+    }
+
+    .answer:hover {
+      border-color: #475569;
+      background: #273549;
     }
 
     .answer label {
       flex: 1;
+      font-size: 1.05rem;
+      font-weight: 500;
       cursor: pointer;
+      color: #e2e8f0;
     }
 
     .answer input[type="number"] {
-      width: 110px;
-      padding: 8px 10px;
-      border: none;
-      border-radius: 6px;
+      width: 120px;
+      padding: 10px 12px;
+      border: 2px solid #334155;
+      border-radius: 10px;
       background: #0f172a;
-      color: #f1f5f9;
-      font-size: 1rem;
+      color: #f8fafc;
+      font-size: 1.05rem;
+      font-weight: 600;
       text-align: right;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .answer input[type="number"]:focus {
+      outline: none;
+      border-color: #fbbf24;
     }
 
     .answer.correct {
-      background: #166534;
-      border: 2px solid #4ade80;
+      background: linear-gradient(135deg, #064e3b, #065f46);
+      border-color: #10b981;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .answer.correct label {
+      color: #6ee7b7;
     }
 
     .answer.wrong {
-      background: #7f1d1d;
-      border: 2px solid #f87171;
-      opacity: 0.7;
+      background: linear-gradient(135deg, #7f1d1d, #991b1b);
+      border-color: #ef4444;
+      opacity: 0.75;
+    }
+
+    .answer.wrong label {
+      color: #fca5a5;
     }
 
     .controls {
       display: flex;
-      gap: 12px;
+      gap: 14px;
       justify-content: center;
       flex-wrap: wrap;
     }
 
     button {
-      padding: 12px 24px;
+      padding: 14px 28px;
       border: none;
-      border-radius: 8px;
+      border-radius: 12px;
       font-size: 1rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: 0.2s;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      letter-spacing: 0.3px;
     }
 
     #validateBtn {
-      background: #fbbf24;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
       color: #1e293b;
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
     }
 
     #validateBtn:hover {
-      background: #f59e0b;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
     }
 
     #nextBtn {
-      background: #3b82f6;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
       color: white;
       display: none;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
     }
 
     #nextBtn:hover {
-      background: #2563eb;
+      transform: translateY(-2px);
     }
 
-    #restartBtn {
-      background: #64748b;
+    #restartBtn, #playAgainBtn {
+      background: #475569;
       color: white;
       display: none;
+    }
+
+    #restartBtn:hover, #playAgainBtn:hover {
+      background: #64748b;
     }
 
     .message {
       text-align: center;
-      margin: 15px 0;
+      margin: 18px 0 8px;
       font-size: 1.1rem;
+      font-weight: 600;
       min-height: 28px;
     }
 
-    .final {
+    .final-screen {
       text-align: center;
-      font-size: 1.5rem;
-      margin-top: 20px;
+      padding: 20px 0;
+    }
+
+    .final-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .final-money {
+      font-size: 3rem;
+      font-weight: 800;
+      color: #4ade80;
+      margin: 12px 0 30px;
     }
 
     .hidden {
       display: none !important;
     }
+
+    /* Responsive */
+    @media (max-width: 520px) {
+      .container {
+        padding: 28px 20px;
+      }
+      h1 {
+        font-size: 2.1rem;
+      }
+      .money {
+        font-size: 2.2rem;
+      }
+      .question {
+        font-size: 1.15rem;
+      }
+      .answer input[type="number"] {
+        width: 100px;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Money Drop</h1>
-    <div class="money" id="moneyDisplay">100 000 €</div>
+    <h1>MONEY DROP</h1>
+    <div class="subtitle">Version perso</div>
+
+    <div class="money-box">
+      <div class="money-label">Argent restant</div>
+      <div class="money" id="moneyDisplay">100 000 €</div>
+    </div>
+
     <div class="message" id="message"></div>
 
     <div id="gameArea">
-      <div class="question" id="questionText"></div>
+      <div class="question-box">
+        <div class="question-number" id="questionNumber">Question 1/5</div>
+        <div class="question" id="questionText"></div>
+      </div>
+
       <div class="answers" id="answersContainer"></div>
 
       <div class="controls">
         <button id="validateBtn">Valider la répartition</button>
-        <button id="nextBtn">Question suivante</button>
+        <button id="nextBtn">Question suivante →</button>
         <button id="restartBtn">Recommencer</button>
       </div>
     </div>
 
-    <div id="finalScreen" class="hidden">
-      <div class="final" id="finalText"></div>
-      <div class="controls" style="margin-top: 25px;">
+    <div id="finalScreen" class="hidden final-screen">
+      <div class="final-title" id="finalTitle"></div>
+      <div class="final-money" id="finalMoney"></div>
+      <div class="controls">
         <button id="playAgainBtn">Rejouer</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ========== DONNÉES ==========
     const questions = [
       {
         question: "Quelle est la capitale de l'Australie ?",
@@ -211,14 +354,12 @@
       }
     ];
 
-    // ========== ÉTAT DU JEU ==========
     let currentMoney = 100000;
     let currentQuestionIndex = 0;
-    let isValidated = false;
 
-    // ========== ÉLÉMENTS DOM ==========
     const moneyDisplay = document.getElementById("moneyDisplay");
     const questionText = document.getElementById("questionText");
+    const questionNumber = document.getElementById("questionNumber");
     const answersContainer = document.getElementById("answersContainer");
     const message = document.getElementById("message");
     const validateBtn = document.getElementById("validateBtn");
@@ -226,10 +367,10 @@
     const restartBtn = document.getElementById("restartBtn");
     const gameArea = document.getElementById("gameArea");
     const finalScreen = document.getElementById("finalScreen");
-    const finalText = document.getElementById("finalText");
+    const finalTitle = document.getElementById("finalTitle");
+    const finalMoney = document.getElementById("finalMoney");
     const playAgainBtn = document.getElementById("playAgainBtn");
 
-    // ========== FONCTIONS ==========
     function formatMoney(amount) {
       return amount.toLocaleString("fr-FR") + " €";
     }
@@ -239,14 +380,14 @@
     }
 
     function loadQuestion() {
-      isValidated = false;
       message.textContent = "";
       validateBtn.style.display = "inline-block";
       nextBtn.style.display = "none";
       restartBtn.style.display = "none";
 
       const q = questions[currentQuestionIndex];
-      questionText.textContent = `Question ${currentQuestionIndex + 1}/${questions.length} : ${q.question}`;
+      questionNumber.textContent = `Question ${currentQuestionIndex + 1}/${questions.length}`;
+      questionText.textContent = q.question;
 
       answersContainer.innerHTML = "";
       q.answers.forEach((answer, index) => {
@@ -273,7 +414,7 @@
       }
 
       if (totalDistributed !== currentMoney) {
-        message.textContent = `Tu dois répartir exactement ${formatMoney(currentMoney)} (actuellement ${formatMoney(totalDistributed)})`;
+        message.textContent = `Tu dois répartir exactement ${formatMoney(currentMoney)}`;
         message.style.color = "#f87171";
         return;
       }
@@ -283,7 +424,7 @@
         document.getElementById(`input-${i}`).disabled = true;
       }
 
-      // Afficher bon / mauvais
+      // Colorer les réponses
       for (let i = 0; i < 4; i++) {
         const el = document.getElementById(`answer-${i}`);
         if (i === q.correct) {
@@ -293,7 +434,6 @@
         }
       }
 
-      // Calculer le nouvel argent (seulement ce qui est sur la bonne réponse)
       currentMoney = inputs[q.correct];
       updateMoneyDisplay();
 
@@ -309,8 +449,6 @@
         validateBtn.style.display = "none";
         nextBtn.style.display = "inline-block";
       }
-
-      isValidated = true;
     }
 
     function nextQuestion() {
@@ -326,11 +464,16 @@
     function endGame() {
       gameArea.classList.add("hidden");
       finalScreen.classList.remove("hidden");
+      playAgainBtn.style.display = "inline-block";
 
       if (currentMoney === 0) {
-        finalText.innerHTML = `Game Over<br><br>Tu as tout perdu...`;
+        finalTitle.textContent = "Game Over";
+        finalMoney.textContent = "0 €";
+        finalMoney.style.color = "#f87171";
       } else {
-        finalText.innerHTML = `Félicitations !<br><br>Tu termines avec<br><strong style="color:#4ade80; font-size:2rem">${formatMoney(currentMoney)}</strong>`;
+        finalTitle.textContent = "Félicitations !";
+        finalMoney.textContent = formatMoney(currentMoney);
+        finalMoney.style.color = "#4ade80";
       }
     }
 
@@ -340,16 +483,16 @@
       updateMoneyDisplay();
       gameArea.classList.remove("hidden");
       finalScreen.classList.add("hidden");
+      playAgainBtn.style.display = "none";
       loadQuestion();
     }
 
-    // ========== ÉVÉNEMENTS ==========
     validateBtn.addEventListener("click", validateDistribution);
     nextBtn.addEventListener("click", nextQuestion);
     restartBtn.addEventListener("click", restart);
     playAgainBtn.addEventListener("click", restart);
 
-    // ========== DÉMARRAGE ==========
+    // Démarrage
     updateMoneyDisplay();
     loadQuestion();
   </script>
