@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Money Drop - Version Perso</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 30px;
+      max-width: 700px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 2rem;
+      color: #fbbf24;
+    }
+
+    .money {
+      text-align: center;
+      font-size: 2.2rem;
+      font-weight: bold;
+      margin: 20px 0;
+      color: #4ade80;
+    }
+
+    .question {
+      font-size: 1.3rem;
+      margin-bottom: 25px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .answers {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    .answer {
+      background: #334155;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: 0.2s;
+    }
+
+    .answer label {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .answer input[type="number"] {
+      width: 110px;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #f1f5f9;
+      font-size: 1rem;
+      text-align: right;
+    }
+
+    .answer.correct {
+      background: #166534;
+      border: 2px solid #4ade80;
+    }
+
+    .answer.wrong {
+      background: #7f1d1d;
+      border: 2px solid #f87171;
+      opacity: 0.7;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    #validateBtn {
+      background: #fbbf24;
+      color: #1e293b;
+    }
+
+    #validateBtn:hover {
+      background: #f59e0b;
+    }
+
+    #nextBtn {
+      background: #3b82f6;
+      color: white;
+      display: none;
+    }
+
+    #nextBtn:hover {
+      background: #2563eb;
+    }
+
+    #restartBtn {
+      background: #64748b;
+      color: white;
+      display: none;
+    }
+
+    .message {
+      text-align: center;
+      margin: 15px 0;
+      font-size: 1.1rem;
+      min-height: 28px;
+    }
+
+    .final {
+      text-align: center;
+      font-size: 1.5rem;
+      margin-top: 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Money Drop</h1>
+    <div class="money" id="moneyDisplay">100 000 €</div>
+    <div class="message" id="message"></div>
+
+    <div id="gameArea">
+      <div class="question" id="questionText"></div>
+      <div class="answers" id="answersContainer"></div>
+
+      <div class="controls">
+        <button id="validateBtn">Valider la répartition</button>
+        <button id="nextBtn">Question suivante</button>
+        <button id="restartBtn">Recommencer</button>
+      </div>
+    </div>
+
+    <div id="finalScreen" class="hidden">
+      <div class="final" id="finalText"></div>
+      <div class="controls" style="margin-top: 25px;">
+        <button id="playAgainBtn">Rejouer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== DONNÉES ==========
+    const questions = [
+      {
+        question: "Quelle est la capitale de l'Australie ?",
+        answers: ["Sydney", "Melbourne", "Canberra", "Brisbane"],
+        correct: 2
+      },
+      {
+        question: "Combien de côtés a un hexagone ?",
+        answers: ["5", "6", "7", "8"],
+        correct: 1
+      },
+      {
+        question: "Qui a peint la Joconde ?",
+        answers: ["Michel-Ange", "Raphaël", "Léonard de Vinci", "Donatello"],
+        correct: 2
+      },
+      {
+        question: "Quelle planète est la plus proche du Soleil ?",
+        answers: ["Vénus", "Mercure", "Mars", "Terre"],
+        correct: 1
+      },
+      {
+        question: "En quelle année a eu lieu la Révolution française ?",
+        answers: ["1776", "1789", "1799", "1815"],
+        correct: 1
+      }
+    ];
+
+    // ========== ÉTAT DU JEU ==========
+    let currentMoney = 100000;
+    let currentQuestionIndex = 0;
+    let isValidated = false;
+
+    // ========== ÉLÉMENTS DOM ==========
+    const moneyDisplay = document.getElementById("moneyDisplay");
+    const questionText = document.getElementById("questionText");
+    const answersContainer = document.getElementById("answersContainer");
+    const message = document.getElementById("message");
+    const validateBtn = document.getElementById("validateBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const gameArea = document.getElementById("gameArea");
+    const finalScreen = document.getElementById("finalScreen");
+    const finalText = document.getElementById("finalText");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+
+    // ========== FONCTIONS ==========
+    function formatMoney(amount) {
+      return amount.toLocaleString("fr-FR") + " €";
+    }
+
+    function updateMoneyDisplay() {
+      moneyDisplay.textContent = formatMoney(currentMoney);
+    }
+
+    function loadQuestion() {
+      isValidated = false;
+      message.textContent = "";
+      validateBtn.style.display = "inline-block";
+      nextBtn.style.display = "none";
+      restartBtn.style.display = "none";
+
+      const q = questions[currentQuestionIndex];
+      questionText.textContent = `Question ${currentQuestionIndex + 1}/${questions.length} : ${q.question}`;
+
+      answersContainer.innerHTML = "";
+      q.answers.forEach((answer, index) => {
+        const div = document.createElement("div");
+        div.className = "answer";
+        div.id = `answer-${index}`;
+        div.innerHTML = `
+          <label for="input-${index}">${answer}</label>
+          <input type="number" id="input-${index}" min="0" value="0" step="1000">
+        `;
+        answersContainer.appendChild(div);
+      });
+    }
+
+    function validateDistribution() {
+      const q = questions[currentQuestionIndex];
+      const inputs = [];
+      let totalDistributed = 0;
+
+      for (let i = 0; i < 4; i++) {
+        const value = parseInt(document.getElementById(`input-${i}`).value) || 0;
+        inputs.push(value);
+        totalDistributed += value;
+      }
+
+      if (totalDistributed !== currentMoney) {
+        message.textContent = `Tu dois répartir exactement ${formatMoney(currentMoney)} (actuellement ${formatMoney(totalDistributed)})`;
+        message.style.color = "#f87171";
+        return;
+      }
+
+      // Désactiver les inputs
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`input-${i}`).disabled = true;
+      }
+
+      // Afficher bon / mauvais
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`answer-${i}`);
+        if (i === q.correct) {
+          el.classList.add("correct");
+        } else {
+          el.classList.add("wrong");
+        }
+      }
+
+      // Calculer le nouvel argent (seulement ce qui est sur la bonne réponse)
+      currentMoney = inputs[q.correct];
+      updateMoneyDisplay();
+
+      if (currentMoney === 0) {
+        message.textContent = "Tu as tout perdu !";
+        message.style.color = "#f87171";
+        validateBtn.style.display = "none";
+        nextBtn.style.display = "none";
+        restartBtn.style.display = "inline-block";
+      } else {
+        message.textContent = `Bien joué ! Il te reste ${formatMoney(currentMoney)}`;
+        message.style.color = "#4ade80";
+        validateBtn.style.display = "none";
+        nextBtn.style.display = "inline-block";
+      }
+
+      isValidated = true;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+
+      if (currentQuestionIndex >= questions.length || currentMoney === 0) {
+        endGame();
+      } else {
+        loadQuestion();
+      }
+    }
+
+    function endGame() {
+      gameArea.classList.add("hidden");
+      finalScreen.classList.remove("hidden");
+
+      if (currentMoney === 0) {
+        finalText.innerHTML = `Game Over<br><br>Tu as tout perdu...`;
+      } else {
+        finalText.innerHTML = `Félicitations !<br><br>Tu termines avec<br><strong style="color:#4ade80; font-size:2rem">${formatMoney(currentMoney)}</strong>`;
+      }
+    }
+
+    function restart() {
+      currentMoney = 100000;
+      currentQuestionIndex = 0;
+      updateMoneyDisplay();
+      gameArea.classList.remove("hidden");
+      finalScreen.classList.add("hidden");
+      loadQuestion();
+    }
+
+    // ========== ÉVÉNEMENTS ==========
+    validateBtn.addEventListener("click", validateDistribution);
+    nextBtn.addEventListener("click", nextQuestion);
+    restartBtn.addEventListener("click", restart);
+    playAgainBtn.addEventListener("click", restart);
+
+    // ========== DÉMARRAGE ==========
+    updateMoneyDisplay();
+    loadQuestion();
+  </script>
+</body>
+</html>
